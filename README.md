@@ -1,6 +1,6 @@
 # SWARM IT
 
-A serious, reusable skill for coordinating parallel AI agents: divide work along useful boundaries, delegate with ownership, integrate the results, and verify the outcome. Inspired by the energy of “swarm it,” designed for real work.
+A reusable skill for coordinating parallel AI agents: divide work along useful boundaries, delegate with ownership, integrate the results, and verify the outcome. xqcL Inspired by the energy of “swarm it,” designed for real work.
 
 ## Install
 
