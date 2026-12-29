@@ -1,5 +1,7 @@
 # SWARM IT
 
+![xQc swarming it](assets/xqc-swarming-it.gif)
+
 Agent skill for parallel agent orchestration: split a task into owned
 assignments, run them concurrently, integrate the actual results, verify
 against acceptance criteria, and report evidence.
