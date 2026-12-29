@@ -26,28 +26,29 @@ macOS / Linux:
 
 ```sh
 git clone https://github.com/Vedang-P/SWARM-IT.git
-mkdir -p ~/.agents/skills
-cp -R SWARM-IT/swarm-it ~/.agents/skills/swarm-it
+mkdir -p ~/.agents/skills/swarm-it
+cp -R SWARM-IT/swarm-it/. ~/.agents/skills/swarm-it/
 ```
 
-For Claude Code, use `~/.claude/skills` instead of `~/.agents/skills`.
+For Claude Code, use `~/.claude/skills/swarm-it` instead of
+`~/.agents/skills/swarm-it`.
 
 Windows (PowerShell):
 
 ```powershell
 git clone https://github.com/Vedang-P/SWARM-IT.git
-New-Item -ItemType Directory -Force "$HOME/.agents/skills" | Out-Null
-Copy-Item -Recurse SWARM-IT/swarm-it "$HOME/.agents/skills/swarm-it"
+New-Item -ItemType Directory -Force "$HOME/.agents/skills/swarm-it" | Out-Null
+Copy-Item -Recurse -Force "SWARM-IT/swarm-it/*" "$HOME/.agents/skills/swarm-it"
 ```
 
-For Claude Code, use `$HOME/.claude/skills` instead of
-`$HOME/.agents/skills`.
+For Claude Code, use `$HOME/.claude/skills/swarm-it` instead of
+`$HOME/.agents/skills/swarm-it`.
 
 Project install: copy `swarm-it` into `.agents/skills/swarm-it` in the repo
 (or `.claude/skills/swarm-it` for Claude Code) and commit it.
 
-Reinstalling over an existing directory may merge files; back up local edits
-first.
+Reinstalling overwrites the installed `SKILL.md` and `agents/openai.yaml`;
+back up local edits first.
 
 ## Usage
 

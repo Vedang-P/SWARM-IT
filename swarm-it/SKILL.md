@@ -195,6 +195,9 @@ User Input
 
 ### Operational Modes
 
+Task modes are `solo`, `implement`, `investigate`, `review`, and `hybrid`.
+`zerg` and `megacook` are effort postures that can apply to any task mode.
+
 | Mode | Behavior |
 |---|---|
 | `solo` | Direct work, no workers. Default for small or coupled tasks. |
