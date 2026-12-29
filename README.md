@@ -6,7 +6,7 @@ results, and verify the outcome.
 
 ## Install
 
-Copy the `swarm-it` directory (`SKILL.md`, `references/`, `agents/`) into
+Copy the `swarm-it` directory (`SKILL.md`, `agents/`) into
 your agent's skills directory.
 
 ```sh
