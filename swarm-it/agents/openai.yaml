@@ -1,4 +1,4 @@
 interface:
   display_name: "SWARM IT"
-  short_description: "Swarm parallel teams, integrate, verify — no skipped gates"
-  default_prompt: "Use $swarm-it to swarm this: job-named teams in parallel, integrate the results, pass the verify gate, then deliver with evidence."
+  short_description: "Parallel job teams, integrate, verify"
+  default_prompt: "Use $swarm-it to split this into job-named teams, integrate the results, verify against acceptance criteria, and report evidence."

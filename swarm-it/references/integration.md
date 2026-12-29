@@ -1,103 +1,73 @@
-# Integration and Recovery — Where Swarms Live or Die
+# Integration and Recovery
 
-Read for parallel edits, failed workers, shared state, pivots, or
-long-running handoffs. Ninety percent of swarm chaos is integration
-finding out what dispatch assumed. This file is how the coordinator gets
-there first, on purpose, at Stage 5 — the mandatory INTEGRATE gate.
+Read for parallel edits, failed workers, shared state, or handoffs.
 
 ## Workspace semantics
 
 Determine whether workers use a shared checkout or isolated
-branches/worktrees; never assume. In a shared checkout, edits appear
-immediately, so assign nonoverlapping paths and designate the coordinator
-or one worker as owner for shared files. If overlap is unavoidable,
-serialize those edits or split into read-only analysis and one
-implementation owner. Coordinate builds, ports, browser sessions, and
-databases as shared resources too — two teams, one dev server port, zero
-winners.
+branches/worktrees; never assume.
 
-In isolated workspaces, record the base revision and how changes will
-return; inspect each diff and apply or merge using the host's supported
-workflow. Handle conflicts explicitly. Preserve pre-existing user changes
-and don't reset or overwrite another worker's changes. Do not have workers
-commit to a shared checkout unless that fits the repository's established
-workflow and task authority.
+**Shared checkout:** edits appear immediately. Assign nonoverlapping paths;
+designate one owner for shared files. If overlap is unavoidable, serialize
+those edits or use read-only analysis plus one implementation owner.
+Coordinate builds, ports, browser sessions, and databases as shared
+resources.
 
-**Undo checkpoint (mandatory before shared-checkout megacook):** record
-the base revision / stash / diff snapshot and the pre-existing dirty state
-in the ledger at FRAME/MAP time. A swarm without undo is how a bad pivot
-turns into lost work and a very loud stream. The checkpoint is also what
-makes the delete/pivot protocol below safe to execute at all.
+**Isolated workspaces:** record the base revision and how changes return;
+inspect each diff and apply or merge through the host's workflow. Handle
+conflicts explicitly. Preserve pre-existing user changes; never reset or
+overwrite another worker's changes. Do not have workers commit to a shared
+checkout unless the repository's workflow and task authority allow it.
+
+**Undo checkpoint:** before parallel edits on a shared checkout, record the
+base revision, existing diffs, and dirty state in the ledger.
 
 ## Integrate by contract (Stage 5 gate)
 
-1. Compare each deliverable to the assignment and acceptance criteria;
-   inspect artifacts and check results, not just summaries. A handoff
-   saying "complete" is an input to this gate, never its output.
-2. Reconcile interfaces, duplicate changes, and conflicts. If one result
-   changes an assumption, notify affected owners or update their work
-   yourself — before they build further on the old assumption.
-3. Run focused checks for changed components, then checks that exercise
-   their interaction. Two slices that each pass alone and fail together
-   are an integration finding, not a surprise for the user.
-4. Fix defects, repeat affected checks, and confirm no required work is
-   left blocked, running, or missing before Stage 6.
-5. Record the gate verdict per team in the ledger: integrated or not.
-   "Completed" teams whose work has not passed this gate are reported as
-   completed-but-not-integrated at delivery. No silent promotions.
+1. Compare each deliverable to its assignment and acceptance criteria.
+   Inspect artifacts and check results; summaries are claims.
+2. Reconcile interfaces, duplicate changes, and conflicts. If a result
+   changes an assumption, notify affected owners or update their work.
+3. Run focused checks per changed component, then checks that exercise
+   their interaction.
+4. Fix defects, rerun affected checks, and confirm no required work is
+   blocked, running, or missing.
+5. Record per team: integrated or not. No silent promotions.
 
-## The delete and pivot protocol
+## Delete and pivot protocol
 
-Live builds get rejected. That happened on stream on Dec 13, 2026: a
-prototype was playtested, judged not fun, and ordered deleted mid-broadcast.
-The instinct is human; the value destruction is optional. When the user (or
-the VERIFY gate) kills work:
+When the user or the VERIFY gate rejects work:
 
-1. **Gate verdict first.** State, in one line, which check or acceptance
-   criterion failed — or that the user rejected it on judgment. "It feels
-   off" is a valid user verdict; it still gets recorded as the reason, so
-   the next attempt does not re-litigate it.
-2. **Inventory before deletion.** List what will be discarded: paths,
-   diffs, branches, assets, running processes. Confirm the list against
-   the ledger; teams still marked running get stopped or handed over
-   (see [worker contracts](worker-contracts.md#handover--fire-yourself))
-   *before* their files move.
-3. **Preserve undo.** Stash, branch, tag, or snapshot per the FRAME-time
-   checkpoint — unless the user explicitly orders unrecoverable deletion
-   and that order is within their authority over the target. A shouted
-   "delete everything" in streaming rage is still an instruction to weigh
-   against irreversibility: when in doubt, checkpoint first, delete
-   second, and report both.
-4. **Close the cubicles.** Mark discarded teams cancelled in the ledger
-   with the verdict attached. Cancel/close workers if the runtime
-   supports it. A cancelled team nobody closed keeps cooking — and
-   spending — on a dead job.
-5. **Re-frame explicitly.** A pivot restarts at Stage 1 with the verdict
-   as input. Do not let survivors of the killed build drift into the new
-   brief carrying the old assumptions.
+1. Record the verdict: which check or criterion failed, or that the user
+   rejected it on judgment.
+2. Inventory what will be discarded: paths, diffs, branches, assets,
+   processes. Confirm against the ledger.
+3. Stop or hand over running teams before files move.
+4. Preserve undo (stash, branch, tag, snapshot) unless the user explicitly
+   orders unrecoverable deletion within their authority. If irreversible
+   and ambiguous, checkpoint first and report.
+5. Mark discarded teams cancelled in the ledger; cancel/close workers where
+   supported.
+6. Re-frame at Stage 1 with the verdict as input. Do not let old
+   assumptions drift into the new brief.
 
 ## Failure handling
 
-- **Partial or timed-out work:** Inspect files, diffs, process state, and
-  any result before restarting. Assign a new owner only after stopping or
+- **Partial or timed-out work:** inspect files, diffs, process state, and
+  results before restarting. Assign a new owner only after stopping or
   coordinating with the old one where possible.
-- **Overlapping edits:** Pause conflicting writers, identify the intended
-  behavior and ownership, reconcile the actual changes, then verify. Do
-  not discard work to make the conflict disappear.
-- **Worker claim conflicts with evidence:** Prefer reproducible
-  observations, investigate the discrepancy, and ask for clarification or
-  reproduce locally. The artifact wins arguments.
-- **Resource meltdown** (host struggling, queues backing up, usage
-  spiking): stop dispatching, let running teams land or hand over, and
-  serialize the remainder. The ~53-agents lesson: adding agents to a
-  melting host makes integration slower, not faster.
-- **Unavailable dependency or tool:** Continue independent work; use a
-  permitted fallback if it genuinely meets the goal. Report concrete
-  remaining gaps.
-- **Repeated failures:** Stop repeating an unchanged operation. Diagnose,
-  change the approach, or surface the blocker. Never treat timeout,
-  silence, or a spawned task as successful completion.
+- **Overlapping edits:** pause conflicting writers, identify intended
+  behavior and ownership, reconcile actual changes, verify. Do not discard
+  work to make the conflict disappear.
+- **Claim/evidence conflict:** prefer reproducible observations; reproduce
+  locally and investigate the discrepancy.
+- **Resource contention:** stop dispatching, let running teams finish or
+  hand over, serialize the remainder.
+- **Unavailable dependency or tool:** continue independent work; use a
+  permitted fallback if it meets the goal; report remaining gaps.
+- **Repeated failures:** stop repeating an unchanged operation; diagnose,
+  change approach, or surface the blocker. Never treat timeout, silence,
+  or a spawned task as completion.
 
-For external effects, the coordinator retains responsibility for the
-user's authorization and any required confirmation; delegation cannot
-bypass it.
+For external effects, the coordinator retains responsibility for user
+authorization and required confirmation; delegation cannot bypass it.
