@@ -1,29 +1,53 @@
 # SWARM IT
 
-A reusable agent skill for coordinating parallel agents: split a task into
-owned independent assignments, run them concurrently, integrate the actual
-results, and verify the outcome.
+Agent skill for parallel agent orchestration: split a task into owned
+assignments, run them concurrently, integrate the actual results, verify
+against acceptance criteria, and report evidence.
+
+## Requirements
+
+- An agent host that reads `SKILL.md` skills (Codex, Claude Code, OpenCode,
+  Cursor, Gemini CLI, or similar).
+- `git` for installation. No runtime dependencies.
+- Works on macOS, Linux, and Windows. If the host cannot delegate agents,
+  the skill falls back to solo work and states the limitation.
 
 ## Install
 
-Copy the `swarm-it` directory (`SKILL.md`, `agents/`) into
-your agent's skills directory.
+Copy the `swarm-it` folder into your agent's personal skills directory.
+
+| Host | Personal skills directory |
+|---|---|
+| Codex, OpenCode, Cursor, Gemini CLI, Copilot | `~/.agents/skills/` |
+| Claude Code | `~/.claude/skills/` |
+| OpenCode (its own directory, optional) | `~/.config/opencode/skills/` |
+
+macOS / Linux:
 
 ```sh
 git clone https://github.com/Vedang-P/SWARM-IT.git
-mkdir -p ~/.codex/skills
-cp -R SWARM-IT/swarm-it ~/.codex/skills/swarm-it
+mkdir -p ~/.agents/skills
+cp -R SWARM-IT/swarm-it ~/.agents/skills/swarm-it
 ```
 
-PowerShell:
+For Claude Code, use `~/.claude/skills` instead of `~/.agents/skills`.
+
+Windows (PowerShell):
 
 ```powershell
-New-Item -ItemType Directory -Force "$HOME/.codex/skills" | Out-Null
-Copy-Item -Recurse SWARM-IT/swarm-it "$HOME/.codex/skills/swarm-it"
+git clone https://github.com/Vedang-P/SWARM-IT.git
+New-Item -ItemType Directory -Force "$HOME/.agents/skills" | Out-Null
+Copy-Item -Recurse SWARM-IT/swarm-it "$HOME/.agents/skills/swarm-it"
 ```
 
-Skill discovery varies by host. Reinstalling over an existing directory may
-merge files; review local customizations first.
+For Claude Code, use `$HOME/.claude/skills` instead of
+`$HOME/.agents/skills`.
+
+Project install: copy `swarm-it` into `.agents/skills/swarm-it` in the repo
+(or `.claude/skills/swarm-it` for Claude Code) and commit it.
+
+Reinstalling over an existing directory may merge files; back up local edits
+first.
 
 ## Usage
 
@@ -51,4 +75,8 @@ Stages 1–4 run on the trigger. Stages 5–6 are mandatory gates.
 ## Structure
 
 - [swarm-it/SKILL.md](swarm-it/SKILL.md) — full protocol (self-contained)
-- [swarm-it/agents/openai.yaml](swarm-it/agents/openai.yaml) — interface metadata
+- [swarm-it/agents/openai.yaml](swarm-it/agents/openai.yaml) — Codex interface metadata
+
+## License
+
+MIT — see [LICENSE](LICENSE).

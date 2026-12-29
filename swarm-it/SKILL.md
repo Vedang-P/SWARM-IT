@@ -1,38 +1,29 @@
 ---
 name: swarm-it
-description: "Orchestrate parallel agents for implementation, research, review, diagnosis, or other complex work as a staged swarm pipeline (Frame, Map, Dispatch, Steer, Integrate, Verify, Deliver) with mandatory integration and verification gates. Splits work into job-named teams with bounded ownership, dispatches concurrent assignments, steers as results arrive, integrates actual artifacts, and verifies against acceptance criteria. Triggers on: swarm it, swarm this, zerg it, zerging, megacook, mega cook, mega cooking, lock in, let it cook, let them cook, mass distribute it, mass swarming, swarm everything, use $swarm-it, run a swarm, parallel agents, sub-agents on this."
-metadata:
-  version: "0.4.0"
-  last_updated: "2026-12-29"
-  status: active
-  data_access_level: raw
-  task_type: open-ended
-  related_skills: []
+description: "Parallel agent orchestration pipeline: frame, map, dispatch, steer, integrate, verify, deliver."
 ---
 
-# SWARM IT v0.4.0 — Parallel Agent Orchestration Pipeline
+# SWARM IT
 
-A 4-agent orchestration protocol that turns one task into bounded, job-named
-teams, runs independent assignments concurrently, then integrates the actual
-artifacts and verifies the outcome under two mandatory gates. The coordinator
-owns the final result.
+A four-role orchestration protocol that turns one task into bounded,
+job-named teams, runs independent assignments concurrently, then integrates
+the actual artifacts and verifies the outcome under two mandatory gates. The
+coordinator owns the final result. Teams are instantiated through the host's
+own delegation mechanism (subagents, parallel tasks, or equivalent); the
+skill defines roles, ownership, and gates, not the runtime.
 
 The skill is instructions only. It grants no authority, agent slots, or
 budget, and cannot override permissions, runtime policy, or user limits.
 
 ## Routing Discipline
 
-> Skills-copy installs do not load repository-level instruction files, so
-> the routing core is repeated here. If routing has not settled when this
-> skill loads, apply the core before dispatching any agent.
-
 **Step 0 — Escape hatch check (before any classification):** If the user's
-message begins with `[direct-mode]` (case-insensitive byte-0 token, optionally
-preceded by whitespace that is stripped on parse), strip the prefix and work
-solo on the remaining content — no workers. The literal token is not passed
-to any dispatched agent. A `[direct-mode]` token after any other
-non-whitespace character is not the escape hatch. Without the token, naming
-this skill is not explicit intent by itself: classify through Steps 1–3.
+message begins with `[direct-mode]` (case-insensitive, ignoring leading
+whitespace), strip the prefix and work solo on the remaining content — no
+workers. The literal token is not passed to any dispatched agent. A
+`[direct-mode]` token after any other non-whitespace character is not the
+escape hatch. Without the token, naming this skill is not explicit intent by
+itself: classify through Steps 1–3.
 
 1. **Explicit clear intent** — user invokes `$swarm-it` or an unambiguous
    trigger (`swarm it`, `zerg it`, `megacook`, `lock in`, `swarm this
@@ -122,8 +113,8 @@ Activate swarm mode when the user's intent matches any of:
 2. A substantial task with two or more independently executable workstreams
 3. A request to parallelize, delegate, or run work concurrently
 
-Default when a request is ambiguous between swarm and solo: run the smallest
-workstream directly and ask one clarifying question.
+Default when a request is ambiguous between swarm and solo: ask one
+clarifying question before launching any work.
 
 ### Does NOT Trigger
 
@@ -137,7 +128,7 @@ workstream directly and ask one clarifying question.
 
 ### Quick Mode Selection Guide
 
-| Your Situation | Recommended Mode | Spectrum |
+| Your Situation | Recommended Mode / Posture | Spectrum |
 |---|---|---|
 | Typo or small coupled fix | `solo` | fidelity |
 | Feature across independent components | `implement` | balanced |
@@ -150,11 +141,13 @@ workstream directly and ask one clarifying question.
 **Spectrum:** *fidelity* = smallest sufficient effort, predictable output;
 *balanced* = default swarm; *originality* = widest fan-out and most
 autonomous teams the actual host limits and budget allow. Spectrum describes
-effort posture, never a promised agent count, speedup, or saving.
+effort posture, never a promised agent count, speedup, or saving. `zerg` and
+`megacook` are effort postures applied to a task mode, not separate task
+types.
 
 ---
 
-## Agent Team (4 Agents)
+## Agent Team (4 Roles)
 
 | # | Agent | Role | Phase |
 |---|-------|------|-------|
@@ -163,7 +156,8 @@ effort posture, never a promised agent count, speedup, or saving.
 | 3 | `integration_verifier_agent` | Inspects actual artifacts and diffs at the INTEGRATE gate; claims are not proof | Stage 5 |
 | 4 | `devils_advocate_reviewer_agent` | Attacks the integrated result at VERIFY; requires concrete triggers and reproduction | Stage 6 |
 
-Agents are roles, not headcount. A two-slot host runs two teams and
+Agents are roles, not headcount. Use the host's documented delegation
+mechanism and actual slot limits. A two-slot host runs two teams and
 serializes the rest into freed slots. Never inflate a small task to hit a
 number.
 
@@ -227,7 +221,7 @@ User: "Swarm it: [task]"
      |
 === Stage 2: MAP ===
      |
-     |-> [swarm_coordinator_agent + read-only scouts] -> Task graph + ledger
+     |-> [swarm_coordinator_agent, job_team_worker_agent (read-only)] -> Task graph + ledger
      |   - Job-named teams, owned paths, checkable definition of done
      |   - Dependencies, critical path, shared state
      |
@@ -271,7 +265,8 @@ User: "Swarm it: [task]"
 2. **IRON RULE**: A worker's "complete" or self-playtest is not a PASS.
 3. On VERIFY FAIL: fix and rerun affected checks, or report the failure
    explicitly. Never mark failed work as delivered.
-4. Host slot limit and any budget cap are hard limits; state them before
+4. Host slot limit and any budget cap are hard limits; state them and the
+   stop condition (no ready work, cap reached, or scope exhausted) before
    dispatch and do not exceed them.
 5. Undo checkpoint (base revision, existing diffs, dirty state) must be
    recorded before parallel edits on a shared checkout.
@@ -283,8 +278,8 @@ User: "Swarm it: [task]"
    wait on named inputs)
 3. **Stage 3 DISPATCH** ↔ **Stage 4 STEER** (collect → validate → unblock →
    launch until no ready work remains)
-4. **Stage 5 INTEGRATE** → PASS → Stage 6 (on defect: reconcile/fix or
-   report)
+4. **Stage 5 INTEGRATE** → all teams integrated → Stage 6 (on defect:
+   reconcile and re-inspect, or report)
 5. **Stage 6 VERIFY** → PASS → Stage 7 (on FAIL: fix and rerun affected
    checks, or report failure)
 6. **Stage 7 DELIVER** → terminal process record
@@ -438,11 +433,3 @@ not claim speedups or cost savings without measurement.
 8. **Security:** workers are scoped to the user's authorized actions; external
    publication, destructive operations, and privileged changes require the
    applicable authorization.
-
-## Version Info
-
-| Item | Content |
-|---|---|
-| Skill Version | 0.4.0 |
-| Last Updated | 2026-12-29 |
-| Status | active |
