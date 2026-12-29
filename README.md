@@ -50,9 +50,5 @@ Stages 1–4 run on the trigger. Stages 5–6 are mandatory gates.
 
 ## Structure
 
-- [swarm-it/SKILL.md](swarm-it/SKILL.md)
-- [references/planning.md](swarm-it/references/planning.md)
-- [references/worker-contracts.md](swarm-it/references/worker-contracts.md)
-- [references/integration.md](swarm-it/references/integration.md)
-- [references/playbooks.md](swarm-it/references/playbooks.md)
-- [agents/](swarm-it/agents/)
+- [swarm-it/SKILL.md](swarm-it/SKILL.md) — full protocol (self-contained)
+- [swarm-it/agents/openai.yaml](swarm-it/agents/openai.yaml) — interface metadata
